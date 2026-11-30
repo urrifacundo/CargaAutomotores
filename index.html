@@ -185,7 +185,7 @@ body.drop .wrap{outline:3px dashed var(--accent);outline-offset:-8px;border-radi
     <label class="field" for="i-op"><span>Operador</span><input id="i-op" placeholder="Nombre" maxlength="40" style="width:150px"></label>
     <label class="field" for="s-parte"><span>Parte</span>
       <select id="s-parte"><option value="0">Todo</option><option value="1">Mitad 1 de 2</option><option value="2">Mitad 2 de 2</option></select></label>
-    <span class="lockinfo" id="lockinfo" hidden></span>
+    <span class="lockinfo" id="lockinfo" hidden></span><button class="btn" id="b-vertodo" type="button" hidden title="Solo Facundo: ver las dos mitades sin borrar nada (pide la clave)">Ver todo (Facundo)</button>
     <button class="btn small" id="b-recuperar" type="button" hidden>Recuperar lo borrado</button>
     <button class="btn danger small" id="b-borrar" type="button" hidden>Borrar todo</button>
     <div class="dlg" id="dlg-clave" hidden style="flex-basis:100%"><b>Clave para descargar HERMES</b><span class="coordrow"><input id="i-clave" type="password" autocomplete="off" placeholder="Clave" style="flex:0 1 220px"><button class="btn primary" id="b-clave-ok" type="button">Descargar</button><button class="btn" id="b-clave-no" type="button">Cancelar</button></span><span class="help" id="clave-err" hidden style="color:var(--sus)">Clave incorrecta.</span></div>
@@ -834,7 +834,7 @@ function restore(){ try{ const v=lsGet('hermes-dec:'+S.fileKey); S.dec=v?JSON.pa
   const pt=lsGet('hermes-parte:'+S.fileKey); S.parte = (pt==='1'||pt==='2')? pt : '0'; S.parteLock = (pt==='1'||pt==='2'); applyLock(); }
 function applyLock(){
   const sel=$('#s-parte'); sel.value=S.parte; sel.disabled=!!S.parteLock;
-  const li=$('#lockinfo'); li.hidden=!S.parteLock;
+  const li=$('#lockinfo'); li.hidden=!S.parteLock; $('#b-vertodo').hidden=!S.parteLock;
   if(S.parteLock) li.textContent='🔒 '+(S.parte==='1'?'Mitad 1 de 2':'Mitad 2 de 2')+' bloqueada. Para cambiarla: Borrar todo.';
 }
 S.op = lsGet('hermes-op') || '';
@@ -1102,7 +1102,7 @@ function cajaReglas(){
 }
 function renderList(){
   const v=visible(); const L=$('#list');
-  if(!v.length){ L.innerHTML='<div class="empty">No hay denuncias con estos filtros.</div>'; return; }
+  if(!v.length){ const hayF=$('#f-estado').value||$('#q').value||($('#f-frase')&&$('#f-frase').value); L.innerHTML='<div class="empty">No hay denuncias con estos filtros.'+(hayF?'<br><button class="btn" id="b-quitarf" type="button" style="margin-top:10px">Quitar filtros</button>':'')+'</div>'; const bq=$('#b-quitarf'); if(bq) bq.onclick=()=>{ $('#f-estado').value=''; $('#q').value=''; if($('#f-frase')) $('#f-frase').value=''; renderList(); selectFirst(); }; return; }
   const max=600; const part=v.slice(0,max);
   const head = S.tab==='cert' ? cajaReglas() : S.tab==='control' ? '<div class="lhead">Casos para que mire Facundo: cambios contra la sugerencia, consultas, confianza baja y datos faltantes de lo que va a HERMES.</div>' : '';
   L.innerHTML=head+part.map(c=>{ const e=estado(c), d=dat(c); const mc=S.tab==='control'?motivosControl(c):[];
@@ -1313,12 +1313,16 @@ function nombreArchivo(tipo){
 const HERMES_HASH='2fe6f0c002084e8caae59299a60d40e92698c7cc69e48dfe6fd5fd5bdc4e242b';
 async function sha256(t){ const b=await crypto.subtle.digest('SHA-256', new TextEncoder().encode(t)); return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join(''); }
 let hermesOk=false;
-$('#b-hermes').addEventListener('click', ()=>{ if(hermesOk){ mostrarResumen(); return; } $('#dlg-clave').hidden=false; $('#i-clave').value=''; $('#clave-err').hidden=true; $('#i-clave').focus(); });
+let claveAccion='hermes';
+function pedirClave(acc){ claveAccion=acc; $('#dlg-clave b').textContent= acc==='todo'?'Clave para ver todo':'Clave para descargar HERMES'; $('#b-clave-ok').textContent= acc==='todo'?'Ver todo':'Descargar'; $('#dlg-clave').hidden=false; $('#i-clave').value=''; $('#clave-err').hidden=true; $('#i-clave').focus(); }
+function verTodo(){ S.parte='0'; S.parteLock=false; lsSet('hermes-parte:'+S.fileKey,''); applyLock(); renderAll(); selectFirst(); toast('Ahora ves las dos mitades. No se borró nada.'); }
+$('#b-vertodo').addEventListener('click', ()=>{ if(hermesOk) verTodo(); else pedirClave('todo'); });
+$('#b-hermes').addEventListener('click', ()=>{ if(hermesOk){ mostrarResumen(); return; } pedirClave('hermes'); });
 $('#b-clave-no').addEventListener('click', ()=>{ $('#dlg-clave').hidden=true; });
 async function probarClave(){
   let ok=false; try{ ok = (await sha256('carga-hermes|'+$('#i-clave').value.trim()))===HERMES_HASH; }catch(e){ ok=false; }
   if(!ok){ $('#clave-err').hidden=false; $('#i-clave').select(); return; }
-  hermesOk=true; $('#dlg-clave').hidden=true; mostrarResumen();
+  hermesOk=true; $('#dlg-clave').hidden=true; if(claveAccion==='todo') verTodo(); else mostrarResumen();
 }
 $('#b-clave-ok').addEventListener('click', probarClave);
 $('#i-clave').addEventListener('keydown', (ev)=>{ if(ev.key==='Enter'){ ev.preventDefault(); probarClave(); } if(ev.key==='Escape'){ $('#dlg-clave').hidden=true; } });
