@@ -141,12 +141,26 @@ mark.p{background:var(--mark2);color:var(--ink)}
 #b-borrar-ok{background:var(--sus);color:#fff}
 .lockinfo{font-size:12.5px;color:var(--muted);align-self:center}
 select:disabled{opacity:.7;cursor:not-allowed}
+.lhead{padding:10px 12px;border-bottom:1px solid var(--line);font-size:12.5px;color:var(--muted);display:flex;flex-direction:column;gap:6px}
+.lhead b{color:var(--ink)}
+.tscroll{overflow-x:auto}
+.regla{display:flex;flex-direction:column;gap:2px;border-left:3px solid var(--hal);padding:4px 8px;background:var(--hal-bg);border-radius:0 6px 6px 0;color:var(--ink)}
+.treg{border-collapse:collapse;font-size:12px;width:100%}.treg th,.treg td{border:1px solid var(--line);padding:4px 6px;text-align:left;vertical-align:top}.treg th{background:var(--soft);color:var(--ink)}.treg .num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.certbox{border:1.5px solid var(--hal);background:var(--hal-bg);border-radius:8px;padding:8px 12px;display:flex;flex-direction:column;gap:3px}
+.certbox b{color:var(--hal)}
+.sg-cert.sugtag{color:var(--hal);background:var(--hal-bg)}
+.chip.c-cert{background:var(--hal-bg);color:var(--hal)}
+.chk{display:flex;gap:8px;align-items:center;font-size:13px;cursor:pointer}
+#resumen-body ul{margin:4px 0;padding-left:18px}#resumen-body li.bad b{color:var(--sus)}
 .sample-tag{background:var(--inm-bg);color:var(--inm);font-size:11px;font-weight:700;border-radius:4px;padding:1px 6px;text-transform:uppercase;letter-spacing:.06em}
 body.drop .wrap{outline:3px dashed var(--accent);outline-offset:-8px;border-radius:12px}
 .toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(16px + env(safe-area-inset-bottom,0px));background:var(--ink);color:var(--bg);padding:8px 14px;border-radius:8px;font-size:13px;max-width:calc(100% - 32px);z-index:20}
 .dlg{border:1px solid var(--line);background:var(--panel);border-radius:8px;padding:12px;display:flex;flex-direction:column;gap:8px}
 .dlg ul{margin:0;padding-left:18px;color:var(--muted);font-size:13px}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+.field-falta input{border-color:#c0392b;box-shadow:0 0 0 2px rgba(192,57,43,.18)}
+.platechips small{color:#666}.platechip{margin:2px 6px 2px 0;font-family:monospace}
+#stats button.chip{cursor:pointer;border:0;font:inherit}#stats button.chip:hover{filter:brightness(.95);text-decoration:underline}
 </style>
 </head>
 <body>
@@ -175,6 +189,7 @@ body.drop .wrap{outline:3px dashed var(--accent);outline-offset:-8px;border-radi
     <button class="btn small" id="b-recuperar" type="button" hidden>Recuperar lo borrado</button>
     <button class="btn danger small" id="b-borrar" type="button" hidden>Borrar todo</button>
     <div class="dlg" id="dlg-clave" hidden style="flex-basis:100%"><b>Clave para descargar HERMES</b><span class="coordrow"><input id="i-clave" type="password" autocomplete="off" placeholder="Clave" style="flex:0 1 220px"><button class="btn primary" id="b-clave-ok" type="button">Descargar</button><button class="btn" id="b-clave-no" type="button">Cancelar</button></span><span class="help" id="clave-err" hidden style="color:var(--sus)">Clave incorrecta.</span></div>
+    <div class="dlg" id="dlg-resumen" hidden style="flex-basis:100%"><b>Antes de descargar HERMES</b><div id="resumen-body" class="help" style="color:var(--ink)"></div><span class="warn-b"><button class="btn primary" id="b-res-ok" type="button">Descargar HERMES</button><button class="btn" id="b-res-ctrl" type="button">Revisar en Control</button><button class="btn" id="b-res-no" type="button">Cancelar</button></span></div>
     <div class="dlg" id="dlg-quitar" hidden style="flex-basis:100%"><b>¿Quitar la copia del crudo de esta computadora?</b><span class="help">La próxima vez vas a tener que cargar el archivo de nuevo. Tu avance no se borra.</span><span class="warn-b"><button class="btn" id="b-quitar-ok" type="button">Sí, quitar</button><button class="btn" id="b-quitar-no" type="button">Cancelar</button></span></div>
     <div class="dlg" id="dlg-borrar" hidden style="flex-basis:100%"><b>¿Borrar todo el avance de este crudo en esta computadora?</b><span class="help">Se pierden las clasificaciones y correcciones cargadas acá y se desbloquea la parte. Si querés conservarlas, tocá antes "Guardar avance". No se puede deshacer.</span><span class="warn-b"><button class="btn danger" id="b-borrar-ok" type="button">Sí, borrar todo</button><button class="btn" id="b-borrar-no" type="button">Cancelar</button></span></div>
     <div class="stats" id="stats"></div>
@@ -185,8 +200,8 @@ body.drop .wrap{outline:3px dashed var(--accent);outline-offset:-8px;border-radi
     <section class="queue" aria-label="Denuncias">
       <div class="tabs" role="tablist" id="tabs"></div>
       <div class="filters">
-        <input id="q" type="search" placeholder="Buscar patente, partido, id…">
-        <select id="f-estado"><option value="">Todos los estados</option><option value="pend">Pendientes</option><option value="Sustraido">Sustraído</option><option value="Inmediato">Inmediato</option><option value="Hallado">Hallado</option><option value="No">No corresponde</option><option value="sincoord">Sin coordenada válida</option><option value="fecha">Fecha dudosa</option><option value="dif">Distinta a la sugerencia</option></select>
+        <input id="q" type="search" placeholder="Buscar en todas las pestañas: id, patente, partido…">
+        <select id="f-estado"><option value="">Todos los estados</option><option value="pend">Pendientes</option><option value="pendAR">Pendientes de Autos y A revisar</option><option value="Sustraido">Sustraído</option><option value="Inmediato">Inmediato</option><option value="Hallado">Hallado</option><option value="No">No corresponde</option><option value="sincoord">Sin coordenada (Sustraído, Inmediato, Hallado)</option><option value="fecha">Fecha dudosa</option><option value="dif">Distinta a la sugerencia</option><option value="pdif">Cambios sin confirmar</option></select>
         <select id="f-frase"><option value="">Todas las frases</option></select>
       </div>
       <div class="list" id="list"></div>
@@ -222,12 +237,16 @@ const P_THEFT_SRC = [
   '(' + VEH_SG + ')\\b[^.;]{0,200}?(?:ya no (?:se )?(?:encontraba|estaba|se hallaba|se encontraba)|ya nose encontraba|no se encontraba(?:ba)? (?:en el lugar|estacionad|donde)|no (?:se )?encontraba(?:ba)? (?:en el lugar|estacionad|donde lo|donde la)|no estaba (?:en el lugar|donde|estacionad)|(?:habia|habria|fue|fuera|es|ha|haber) (?:sido )?(?:sustraid|robad|hurtad|llevad)|le (?:fue|es|habria sido|habia sido) (?:sustraid|robad|hurtad)|(?:se )?(?:lo|la) (?:habian|habrian|han) (?:sustraido|robado|llevado|hurtado)|desaparecid)',
   '(?:constata|constato|advierte|advirtio|observa|observo|nota|noto|percata|percato|da cuenta|verifica|verifico)\\w*\\s(?:\\w+\\s){0,4}?(?:el |la )?(?:faltante|ausencia|desaparicion) de(?:l)? (?:su |el |la |dicho |dicha )?(' + VEH_SG + ')',
   '(?:huye\\w*|huir\\w*|darse a la fuga|darse a la huida|dandose a la huida|fugarse|fugandose|se dan a la fuga|se dan a al fuga|se dieron a la fuga|huyendo|se van|se fueron|se retiran|se retiraron|escapan|escaparon|emprenden la fuga|se alejan|se alejaron|dandose a la fuga|dan a la fuga|se fugan|se fugaron|se dan a la huida|emprenden la huida)\\s(?:\\w+\\s){0,5}?(?:a bordo|con|en|al mando|conduciendo|manejando)\\s(?:\\w+\\s){0,2}?(?:de )?(?:su|mi|el|la|dicho|dicha|mencionad[oa]|citad[oa]|mism[oa])\\s(?:propio |propia )?(' + VEH_SG + ')\\b',
-  '(?:se suben?|suben|abordan|abordaron|abordando|ascienden|se apoderan|arrancan|arrancaron|ponen en marcha|pusieron en marcha|se lleva\\w*|llevaron|llevandose) (?:(?:a |de |en )?(?:\\w+ ){0,3}?(?:su|el|la|dicho|dicha|mencionad[oa]|citad[oa]|mism[oa]) |al |del )(?:propio |propia )?(' + VEH_SG + ')\\b',
+  '(?:se suben?|suben|abordan|abordaron|abordando|ascienden|se apoderan|arrancan|arrancaron|ponen en marcha|pusieron en marcha|se lleva\\w*|llevaron|llevandose) (?:(?:a |de |en )?(?:\\w+ ){0,3}?(?:su|el|la|del|dicho|dicha|mencionad[oa]|citad[oa]|mism[oa]) |al |del )(?:propio |propia )?(' + VEH_SG + ')\\b',
   '(?:robo|hurto|sustraccion|faltante) (?:de|del|de su|de la|de dicho|de un|de una) (?:propio |propia )?(' + VEH_SG + ')\\b',
   SUS + '[^.;]{0,160}?(?:,|\\by\\b|como asi(?: tambien)?|asi como|ademas de|junto a|junto con) (?:tambien )?(?:su|el|la|dicho|dicha) (?:propio |propia )?(' + VEH_SG + ')\\b',
   'huyendo (?:con |en |a bordo de )?(?:su|mi|el|la|dicho|dicha) (?:propio |propia )?(' + VEH_SG + ')\\b',
   '(?:despoja\\w*|desapodera\\w*) (?:a |al )?(?:\\w+ ){0,2}?del? (?:su |mi |dicho |dicha )?(' + VEH_SG + ')\\b',
   '(?:hacen|hicieron|obligan|obligaron|hace|obliga|haciendola|haciendolo|obligandol[oa]) (?:a )?(?:descender|bajar|bajarse|descenderse) (?:del?|de su|de la|de dicho) (?:propio )?(' + VEH_SG + ')\\b',
+  // 10: carjacking sin verbo de sustraccion: lo obligan a descender y el autor sube/aborda el vehiculo
+  '(?:obliga\\w*|hacen|hicieron|hace|haciendol\\w*)\\s(?:\\S+\\s){0,8}?a (?:descender|bajar)\\w*[\\s\\S]{0,260}?(?:aborda\\w*|abordo|sub(?:e|io|en|ieron)|se sub\\w*|ingres(?:a|o|an|aron))\\s(?:rapidamente |luego |nuevamente )?(?:a |al |en |del )?(?:bordo (?:de |del )?)?(?:su |el |la |del |dicho |dicha |mism[oa] )?(?:propio |propia )?(vehiculo|rodado|automovil|automotor|camioneta|auto|camion|utilitario|furgon|furgoneta|pick ?up|unidad automotriz)\\b',
+  // 11: "obligarlo a descender y estos ingresar y fugar" (el vehículo no se vuelve a nombrar)
+  '(?:obliga\\w*|hacen|hicieron|hace|haciendol\\w*)\\s(?:\\S+\\s){0,8}?a (?:descender|bajar)\\w*[^.]{0,80}?(?:ingres(?:ar|an|aron)|sub(?:ir|en|ieron)(?:se)?|abord(?:ar|an|aron))[^.]{0,30}?(?:fuga\\w*|darse a la fuga|se dan a la fuga|se dieron a la fuga|huir|huyen|huyeron)()',
 ];
 const P_THEFT = P_THEFT_SRC.map(G);
 const VC = '(?:vehiculo|rodado|automovil|camioneta|auto|camion|utilitario|furgon|furgoneta|pick ?up|trafic|kangoo|partner|berlingo)';
@@ -236,7 +255,7 @@ const AUTOPARTES = '\\b(?:ruedas?|neumaticos?|cubiertas?|llantas?|bateria|espejo
 const V_DOM = R('(?:\\bgarage|\\bgaraje|\\bcochera|\\bpatio|\\bquincho|\\bgalpon|\\bparque de su|interior de (?:su |la |el |dicho |dicha )?(?:domicilio|vivienda|casa|propiedad|terreno|finca|inmueble|lote|chacra|campo|quinta)|dentro de (?:su |la |el )?(?:domicilio|vivienda|casa|propiedad|terreno|lote|predio de su)|en (?:el )?fondo de|ingres\\w* (?:\\w+ ){0,3}?(?:a |al |en )(?:su |la |el )?(?:domicilio|vivienda|casa|propiedad|terreno|inmueble|lote)|entradera|ingreso de (?:los|dos|tres|cuatro|varios) (?:delincuentes|malvivientes|masculinos|sujetos)|revuelven la (?:propiedad|vivienda|casa)|dentro de la propiedad|en la propiedad|a la propiedad|maniat|precint|(?:forzar|forzaron|rompen|rompieron|violentan|violentaron|saltan|saltaron|treparon|trepan|escalan|escalaron)\\w* (?:\\w+ ){0,3}?(?:el |la |los |las )?(?:porton|reja|rejas|cerco|tapial|paredon|muro|alambrado|puerta de ingreso)|\\bporton)');
 const V_COM = R('(?:playa de estacionamiento|estacionamiento (?:del|de la|de un|de una|privado|publico|municipal)|en el estacionamiento|predio|supermercado|shopping|lavadero|taller|gomeria|concesionari|obrador|deposito|estacion de servicio|playon|corralon|hospital|clinica|country|barrio cerrado|club|terminal|empresa)');
 const VIOL = R('(?:arma de fuego|armas? de fuego|arma blanca|\\barmas?\\b|revolver|pistola|cuchillo|navaja|punal|a punta de|amenaz|intimid|golpe|golpean|golpearon|golpeandol|empuj|forcejeo|forceje|reducen|redujeron|ataca|agred|violencia|culatazo|lo apuntan|le apuntan|apuntandol|exhibiendo|esgrimiendo|portando|tirotean|disparo|disparan|dispararon|hacen bajar|hicieron bajar|obligan a bajar|obligaron a (?:bajar|descender)|lo bajan|la bajan|lo bajaron|la bajaron|baja(?:te|r) del|descende|abordado por|interceptad|interceptan|interceptaron|lo encierran|lo cruzan|le cierran el paso|quedate quieto|dame (?:la|el)|entrega(?:me|r)? (?:la|el|las) (?:llave|moto|auto)|exigen|exigieron|maniatad|atan|ataron|esposad|encierran)');
-const RECUP = R('(?:recuper\\w*|hallad[oa]|hallazgo|encontrad[oa] (?:abandonad|en)|abandonad[oa]|fue encontrad|lo encuentra|la encuentra|lo encontr|la encontr|ubicad[oa]|aparecio|logra\\w* (?:ubicar|recuperar|encontrar|interceptar)|secuestr\\w*|interceptad|aprehend|demorad|detenid)');
+const RECUP = R('(?:habid[oa]|localizad[oa]|recuper\\w*|hallad[oa]|hallazgo|encontrad[oa] (?:abandonad|en)|abandonad[oa]|fue encontrad|lo encuentra|la encuentra|lo encontr|la encontr|ubicad[oa]|aparecio|logra\\w* (?:ubicar|recuperar|encontrar|interceptar)|secuestr\\w*|interceptad|aprehend|demorad|detenid)');
 const PEDIDO = G('(?:pedido de secue?stro|pedido de secuetro|solicitud de secuestro|pedido de captura|pedido secuestro|registra pedido|posee pedido|arroja\\w* (?:como resultado )?(?:un )?pedido|con pedido|pedido activo|denunciad[oa] como (?:robad|sustraid|hurtad)|(?:robo|hurto) automotor|(?:robo|hurto) (?:de )?(?:automotor|motoveh\\w*|moto vehiculo|motocicleta)\\b)');
 const PEDIDO_STRICT = G('(?:pedido de secue?stro|pedido de secuetro|solicitud de secuestro|pedido de captura|pedido secuestro|registra pedido|posee pedido|arroja\\w* (?:como resultado )?(?:un )?pedido|con pedido|pedido activo|denunciad[oa] como (?:robad|sustraid|hurtad))');
 const NEG_PED = R('(?:no (?:\\w+ ){0,3}?(?:posee|poseen|registra|registran|arroja|arrojan|surge|tiene|tienen|pesa)\\w* (?:\\w+ ){0,3}?pedido|sin pedido|ningun pedido|pedido (?:\\w+ ){0,3}?(?:negativo|alguno))');
@@ -245,7 +264,7 @@ const FOOT = G('automotores marca (.{0,40}?) dominio (.{0,12}?) modelo (.{0,50}?
 const MOTO_BRANDS = '(?:motomel|zanella|corven|gilera|keller|guerrero|mondial|bajaj|kymco|benelli|beta|jianshe|brava|siambretta|hero|tvs|cfmoto|cf moto|voge|ktm|kawasaki|ducati|harley|royal enfield|suzuki moto|honda motos|yamaha|okinoi|appia|kiden|sym|piaggio|vespa|dayun|zontes|husqvarna|triumph|bmw motorrad|rouser|skua|xmm|lifan|haojue)';
 const CAR_BRANDS = '(?:fiat|renault|peugeot|chevrolet|ford|volkswagen|vw|toyota|citroen|nissan|jeep|kia|hyundai|chery|mercedes(?: benz)?|audi|dodge|ram|iveco|scania|bmw|mitsubishi|subaru|alfa romeo|seat|chrysler|daihatsu|geely|baic|haval|jac|dfsk|lifan auto|great wall|land rover|volvo|mini|ds|isuzu|smart)';
 const HONDA_CAR = '(?:civic|fit|city|cr-?v|hr-?v|wr-?v|accord|fun|zr-?v)';
-const SAME_DAY = R('(?:momentos? antes|minutos antes|instantes (?:antes|previos)|hace (?:instantes|minutos|momentos)|recientemente sustraid|acaba(?:n|ba|ban)? de (?:ser )?(?:sustra|robar|ser robad)|minutos (?:atras|previos)|en el dia de la fecha (?:le )?(?:habria|habia|fue) (?:sido )?sustra)');
+const SAME_DAY = R('(?:momentos? antes|minutos antes|instantes (?:antes|previos)|hace (?:instantes|minutos|momentos)|recientemente sustraid|acaba(?:n|ba|ban)? de (?:ser )?(?:sustra|robar|ser robad)|minutos (?:atras|previos)|en el dia de la fecha (?:le )?(?:habria|habia|fue) (?:sido )?sustra|no radic\\w* (?:la )?denuncia (?:penal )?previ|victima de (?:la )?sustraccion de (?:su )?(?:vehiculo|rodado|automovil|camioneta)|le habian sustraido su (?:vehiculo|rodado|automovil|camioneta)|sustraido en horas de la (?:manana|tarde|noche))');
 const NOVEDAD_ROBO = R('(?:novedad|alerta|aviso|comisionad\\w*|modulad\\w*|alertad\\w*|desplazamiento|despacho)[^.]{0,200}?(?:robo|sustraccion|sustraid|robad|asalto)[^.]{0,120}?(?:vehiculo|automovil|automotor|rodado|camioneta|moto|motoveh\\w*|auto\\b|camion)');
 const VEHWORD = R('(?:vehiculo|rodado|automovil|automotor|camioneta|\\bmoto\\b|motocicleta|moto ?-?vehiculo|motoveh\\w*|\\bauto\\b|camion|utilitario|ciclomotor|cuatriciclo|dominio|chasis|cuadro n)');
 const ABAND = R('(?:en (?:aparente )?(?:estado de )?abandono|abandonad[oa]|sin ocupantes|sin moradores|sin custodia|mal estacionad|incinerad|quemad[oa])');
@@ -259,7 +278,9 @@ function sub(src, s, rep) { return s.replace(G(src), rep); }
 
 function footType(marca, dominio, modelo) {
   const s = marca + ' ' + modelo;
-  if (R(MOTO_BRANDS).test(s) || R(MOTO_MODELS).test(s) || R(MOTO_W).test(s)) return 'MOTO';
+  // v14d: si la marca de la ficha es de autos, manda la marca (evita "brava", "cherokee" -> moto)
+  if (/^\s*(?:fiat|renault|peugeot|chevrolet|ford|volkswagen|vw|toyota|citroen|nissan|jeep|kia|hyundai|chery|mercedes(?: benz)?|audi|dodge|ram|iveco|scania|chrysler|mitsubishi|subaru|alfa romeo|geely|baic|haval|jac|dfsk|isuzu|lada|volvo|ds|seat|skoda|mini|land rover|porsche|lexus|smart|great wall|jetour|byd|tata|daewoo|dacia)\b/.test(marca) && !R(MOTO_W).test(modelo) && !full('[a-z]\\d{3}[a-z]{3}|\\d{3}[a-z]{3}', (dominio || '').replace(/[ -]/g, ''))) return 'AUTOMOTOR';
+  if (R('\\b' + MOTO_BRANDS + '\\b').test(s) || R(MOTO_MODELS).test(s) || R(MOTO_W).test(s)) return 'MOTO';
   if (full('[a-z]\\d{3}[a-z]{3}|\\d{3}[a-z]{3}', (dominio || '').replace(/[ -]/g, ''))) return 'MOTO';
   const m = marca.trim();
   if (m.startsWith('honda') && /\d{2,3} ?cc\b|\b(?:twister|xr|wave|cg|biz|titan|tornado|cb|xre|nxr|pop|glh|storm|dax|elite|navi|falcon|cbr|crf|sahara|transalp|africa|nc ?\d|rebel|shadow|pcx|adv)\b/.test(modelo)) return 'MOTO';
@@ -292,6 +313,7 @@ function findTheft(t) {
       if (w === 'rodado' && /bici|bicicleta|rodado \d/.test(t.slice(Math.max(0, s - 150), e + 80))) continue;
       if (/bicicleta/.test(w + post.slice(0, 25))) continue;
       if (i === 1) {
+        if (/\b(?:la|el|los|las|su|sus|un|una) (?:mencionad[oa]s? |citad[oa]s? |referid[oa]s? )?(?:caja|mochila|bolso|bolsa|cartera|billetera|herramientas?|campera|celular|telefono|valija|maletin|notebook|documentacion|llaves?|rueda|bateria|estereo|arma|pistola|revolver|dinero|plastico|tarjeta|paquetes?|mercaderia|equipo)\b/.test(m[0].slice(w.length))) continue;
         const tail = t.slice(e, e + 40);
         if (R('^' + OBJ_NOT_VEH).test(tail)) continue;
         if (/^\w*\s(?:(?:de|del|desde) (?:el |la )?interior|elementos|pertenencias|objetos|dinero|efectivo|mercaderia|herramientas|celular|telefono|documentacion|prendas|articulos|bienes|cosas|varios|diversos)/.test(tail)) continue;
@@ -299,6 +321,7 @@ function findTheft(t) {
       if (i === 4) {
         if (!/(?:masculinos|sujetos|delincuentes|malvivientes|autores|ladrones|individuos|femeninas|los mismos|ambos|uno de ellos|otro de ellos|el otro|masculino)/.test(t.slice(Math.max(0, s - 200), s))) continue;
         if (/^[^.;]{0,30}?(?:para (?:dirigirse|ir|retirarse|trasladarse)|y se dirig)/.test(post)) continue;
+        if (/^[^.;]{0,6}?(?:en|con) (?:el|la) (?:que|cual) (?:se )?\w+ba\b/.test(post)) continue;
       }
       if ((i === 0 || i === 6) && /\b(?:de|del|desde|en)\s(?:su |el |la |dicho |dicha )?(?:propio |propia )?$/.test(m[0].slice(0, m[0].length - w.length))) continue;
       out.push({ pat: i, word: w, pos: s, end: e, ctx });
@@ -440,7 +463,7 @@ function classify(relato, calificaciones, fechaHecho) {
   const { inside, parts } = partsOrInside(t);
   let whole = thefts.length > 0 || fsus.length > 0;
   if (whole && !fsus.length) {
-    const strong = thefts.filter(x => [0, 1, 2, 5, 6, 7, 8, 9].includes(x.pat));
+    const strong = thefts.filter(x => [0, 1, 2, 5, 6, 7, 8, 9, 10, 11].includes(x.pat));
     if (!strong.length && !/(?:a bordo de su|a bordo del|a bordo de un|a bordo de una|circulando (?:con|en|a bordo de) (?:su|el|un|una)|conduciendo (?:su|el|un|una)|manejando (?:su|el|un|una)|en su|de su propiedad|titular del|propietario del|propietaria del|su) (?:vehiculo|rodado|automovil|camioneta|moto|motocicleta|motoveh\w*|auto|camion|utilitario)/.test(t)) whole = false;
     if (whole && (inside || parts) && !thefts.some(x => x.pat === 1 || x.pat === 2)) {
       const ws = thefts.filter(x => !/(?:pertenencias|objetos|elementos|articulos|herramientas|mochila|cartera|bolso)/.test(x.ctx.slice(250, 330)));
@@ -476,7 +499,7 @@ function classify(relato, calificaciones, fechaHecho) {
     else if (viol) out.frase = `ROBO DE ${V} CON ARMAS/VIOLENCIA - ` + (lugar === 'DOM' ? 'DENTRO DE DOMICILIO' : 'VIA PUBLICA');
     else out.frase = `SUSTRAJERON ${V} ` + { VP: 'DE LA VIA PUBLICA', DOM: 'DEL INTERIOR DE DOMICILIO', COM: 'DE ESTACIONAMIENTO/PREDIO/COMERCIO' }[lugar];
     const after = t.slice(pos);
-    out.recupero = RECUP.test(after) && /(?:recuper|hallad|abandonad|secuestr|encontr|ubicad|interceptad)\w*[^.]{0,120}(?:vehiculo|rodado|auto|moto|camioneta|camion|automovil|utilitario)|(?:vehiculo|rodado|auto|moto|camioneta|camion|automovil|utilitario)[^.]{0,120}(?:recuperad|hallad|abandonad|secuestrad|encontrad|ubicad)/.test(after) ? 'SI' : 'NO';
+    out.recupero = RECUP.test(after) && /(?:recuper|hallad|hallazgo|habid|abandonad|secuestr|encontr|ubicad|interceptad|localizad|aparecio)\w*[^.]{0,120}(?:vehiculo|rodado|auto|moto|camioneta|camion|automovil|utilitario)|(?:vehiculo|rodado|auto|moto|camioneta|camion|automovil|utilitario)[^.]{0,120}(?:recuperad|hallad|habid|abandonad|secuestrad|encontrad|ubicad|localizad|aparecio)/.test(after) ? 'SI' : 'NO';
     out.theftPos = thefts.length ? thefts[0].pos : -1;
     return out;
   }
@@ -596,7 +619,7 @@ function keySpan(t, f) {
       if (a) return [s, e + a.index + a[0].length, f.includes('PATENTES') ? 'Chapas patentes' : 'Autopartes: ' + a[0]];
     }
   }
-  const th = findTheft(t); const st = th.filter(x => [0, 1, 2, 5, 6, 7, 8, 9].includes(x.pat)); const use = st.length ? st : th;
+  const th = findTheft(t); const st = th.filter(x => [0, 1, 2, 5, 6, 7, 8, 9, 10, 11].includes(x.pat)); const use = st.length ? st : th;
   if (use.length) return [use[0].pos, use[0].end, 'Sustraccion del vehiculo'];
   const F = feet(t); if (F.length) return [F[0].index, F[0].end, 'Ficha del vehiculo al pie: vinculo sustraido'];
   const m = first(R(SUS)); return m ? [...m, 'Mencion general'] : null;
@@ -605,8 +628,11 @@ function keySpan(t, f) {
 // ---- datos del vehiculo: marca, modelo, patente, chasis, motor, color ----
 const clean = (s) => (s || '').replace(/[.,;:]+$/, '').replace(/\s+/g, ' ').trim().toUpperCase();
 const PLATE = '([a-z]{2}[ -]?\\d{3}[ -]?[a-z]{2}|[a-z][ -]?\\d{3}[ -]?[a-z]{3}|[a-z]{3}[ -]?\\d{3}|\\d{3}[ -]?[a-z]{3})';
-const PLATE_KW = G('(?:dominio|patente|chapa patente|chapa|placa)s?(?: colocad[oa]s?| original| n[or]?\\.?| nro\\.?| numero| n\\.?o| registral)*[:\\s]{1,3}' + PLATE + '\\b');
-const PLATE_BARE = G('\\b([a-z]{2}\\d{3}[a-z]{2}|[a-z]\\d{3}[a-z]{3})\\b');
+const PLATE_KW = G('(?:dominio|patente|chapa patente|chapa|placa|ptte|pte)s?\\.?(?: colocad[oa]s?| original| n[or°]?\\.?| nro\\.?| numero| n\\.?o| registral| del mismo| de colocacion)*[:\\s("\']{1,4}' + PLATE + '\\b');
+const PLATE_BARE = G('\\b([a-z]{2}[ -]?\\d{3}[ -]?[a-z]{2}|[a-z]\\d{3}[a-z]{3})\\b');
+// v14c: patente vieja (ABC123) suelta, solo si a menos de 60 caracteres se nombra marca o modelo de auto
+const PLATE_OLD_CTX = G('\\b(?:fiat|ford|chevrolet|volkswagen|vw|renault|peugeot|toyota|citroen|nissan|honda|jeep|kia|hyundai|chery|suzuki|mercedes|audi|dodge|iveco|gol|corsa|clio|palio|siena|uno|fiesta|focus|ecosport|ka|kangoo|sandero|logan|duster|megane|partner|berlingo|206|207|208|307|308|etios|corolla|hilux|suran|fox|vento|bora|amarok|onix|prisma|classic|agile|duna|147)\\b[^.;]{0,60}?\\b([a-z]{3}[ -]?\\d{3})\\b');
+const NO_PLATE_CTX = /(?:\bmovil(?:es)? (?:policial|identificable|no identificable|r\.?\s?o)|\bidentificable|\br\.\s?o\.|\bpatrullero|\bunidad policial)[^;]{0,30}$/;
 const plateOk = (p) => /^(?:[A-Z]{2}\d{3}[A-Z]{2}|[A-Z]{3}\d{3}|[A-Z]\d{3}[A-Z]{3}|\d{3}[A-Z]{3})$/.test(p);
 const plateMoto = (p) => /^(?:[A-Z]\d{3}[A-Z]{3}|\d{3}[A-Z]{3})$/.test(p);
 const BRAND_CANON = { vw: 'Volkswagen', volkswagen: 'Volkswagen', citroen: 'Citroën', mercedes: 'Mercedes Benz', 'mercedes benz': 'Mercedes Benz', bmw: 'BMW', baic: 'BAIC', ds: 'DS', jac: 'JAC', dfsk: 'DFSK', ssangyong: 'SsangYong', 'alfa romeo': 'Alfa Romeo', 'great wall': 'Great Wall', 'land rover': 'Land Rover', ram: 'RAM', kia: 'Kia' };
@@ -645,7 +671,9 @@ function vehiculoDatos(t, tp, anchor) {
   }
   if (!d.dominio) {
     let doms = [...iter(PLATE_KW, t)].map(m => ({ v: m[1].replace(/[ -]/g, '').toUpperCase(), i: m.index })).filter(x => plateOk(x.v) && plateMoto(x.v) === wantMoto);
-    if (!doms.length) doms = [...iter(PLATE_BARE, t)].map(m => ({ v: m[1].toUpperCase(), i: m.index })).filter(x => plateMoto(x.v) === wantMoto);
+    doms = doms.filter(x => !NO_PLATE_CTX.test(t.slice(Math.max(0, x.i - 60), x.i)));
+    if (!doms.length) doms = [...iter(PLATE_BARE, t)].map(m => ({ v: m[1].replace(/[ -]/g, '').toUpperCase(), i: m.index })).filter(x => plateOk(x.v) && plateMoto(x.v) === wantMoto && !NO_PLATE_CTX.test(t.slice(Math.max(0, x.i - 60), x.i)));
+    if (!doms.length && !wantMoto) doms = [...iter(PLATE_OLD_CTX, t)].map(m => ({ v: m[1].replace(/[ -]/g, '').toUpperCase(), i: m.index })).filter(x => plateOk(x.v) && !/^(?:DEL|LAS|LOS|POR|CON|UNA|QUE|SUS|DIA|MES|ANO|SIN|DNI|NRO|ART|LEY|IPP|UFI|KMS|CEL|TEL|MOD|AÑO)/.test(x.v));
     const b = near(doms); if (b) { d.dominio = b.v; d.fuente = d.fuente || 'Relato'; }
   }
   if (!d.chasis) {
@@ -666,30 +694,74 @@ function vehiculoDatos(t, tp, anchor) {
 const REVISAR = 'REVISAR - MENCIONA UN AUTOMOTOR (SIN ROBO DETECTADO)';
 function candidato(row) {
   const t = norm(row.relato), cal = norm(row.calificaciones);
-  if (!/robo|hurto|averiguacion de ilicito|hallazgo|encubr|estafa|defraud|abigeato/.test(cal)) return null;
+  const calOk = /robo|hurto|averiguacion de ilicito|hallazgo|encubr|estafa|defraud|abigeato/.test(cal);
   const { a } = domType(t);
   const mk = marcas(t).filter(x => x[0] === 'AUTOMOTOR');
   if (!a && !mk.length) return null;
+  if (!calOk) {
+    // v14b: carátula de otro delito (amenazas, lesiones, estupefacientes...) pero el relato cuenta un robo o un pedido de secuestro de un auto
+    const fuerte = findTheft(t).some(x => [0, 1, 2, 5, 10].includes(x.pat) && !/moto|bicicleta/.test(x.word))
+      || /(?:pedido de secuestro activo|posee (?:un )?pedido de secuestro|recae (?:un )?pedido de secuestro)(?![^.]{0,40}(?:no posee|negativo))/.test(t) && !/no (?:posee|registra|tiene) pedido de secuestro/.test(t);
+    if (!fuerte) return null;
+    const k2 = mk.length ? [mk[0][2], mk[0][2] + 5] : null; const fr2 = k2 ? sentence(t, k2[0], k2[1]) : null;
+    return { frase: 'REVISAR - POSIBLE ROBO O HALLAZGO DE AUTO CON CARATULA DE OTRO DELITO', vehiculo: 'AUTOMOTOR', confianza: 'BAJA', senales: [['AVISO', 'AUTOMOTOR', 'la carátula no es de robo, pero el relato cuenta un robo o un pedido de secuestro']],
+      fechaPrevia: '', antiguedad: '', recupero: '', porque: 'Carátula de otro delito: leer si se llevaron el auto o si tenía pedido de secuestro', fragmento: fr2 ? fr2.text : '', fragPos: fr2 ? [fr2.s, fr2.e] : null,
+      datos: vehiculoDatos(t, 'AUTOMOTOR', k2 ? k2[0] : -1), revisar: true };
+  }
   const k = mk.length ? [mk[0][2], mk[0][2] + 5] : (() => { const m = R(DOM_RX.source).exec(t); return m ? [m.index, m.index + m[0].length] : null; })();
   const frag = k ? sentence(t, k[0], k[1]) : null;
   return { frase: REVISAR, vehiculo: 'AUTOMOTOR', confianza: 'BAJA', senales: [['AVISO', 'AUTOMOTOR', 'el relato nombra un auto pero el motor no encontro el robo']],
     fechaPrevia: '', antiguedad: '', recupero: '', porque: 'Menciona un auto: revisar si corresponde', fragmento: frag ? frag.text : '', fragPos: frag ? [frag.s, frag.e] : null,
     datos: vehiculoDatos(t, 'AUTOMOTOR', k ? k[0] : -1), revisar: true };
 }
-function analizar(row) {
+// v14d: marcas que ayudan a sugerir en "A revisar"
+const CAL_ESTAFA = /estafa|defraudacion|retencion indebida|apropiacion indebida|administracion fraudulenta/;
+function pedidoCivil(t) {
+  const m = /(?:juzgado|juez|autoridad)[^.;]{0,40}civil|civil y comercial|civil comercial|secuestro prendario|ejecucion prendaria|accion prendaria/.exec(t);
+  if (!m) return false;
+  const w = t.slice(Math.max(0, m.index - 260), m.index + 60);
+  return /pedido de secuestro|impedimento|secuestro activo|\bnsi\b/.test(w) && !/caratula:? ?(?:de )?(?:robo|hurto)/.test(w);
+}
+function marcar(a, row) {
+  if (!a) return a;
+  const cal = norm(row.calificaciones), t = norm(row.relato);
+  const robadoMenc = /(?:era|es|resulta\w*|seria|estaba) (?:un (?:auto|vehiculo|rodado) )?robad[oa]|pedido de secuestro|secuestro activo|impedimento (?:legal|de circular)/.test(t);
+  a.estafa = CAL_ESTAFA.test(cal) && !/robo|hurto|hallazgo|encubrimiento/.test(cal) && !robadoMenc && (!!a.revisar || /^SUSTRAJERON|^REVISAR/.test(a.frase));
+  a.pedidoCivil = pedidoCivil(t);
+  a.entrega = !/robo|hurto|hallazgo|encubrimiento/.test(cal) && !robadoMenc && /\b(?:alquil\w*|se lo prest\w*|le prest\w* (?:su|el|mi) (?:vehiculo|auto|rodado)|(?:dej\w*|llev\w*) (?:su|el|mi) (?:vehiculo|auto|rodado|automovil) (?:en|a) (?:el|un|una) (?:taller|mecanico|chapista|gomeria)|boleto de compra ?venta|compra ?venta|en cuotas|no (?:se )?(?:lo |me lo )?(?:devolvi\w*|restitu\w*|reintegr\w*))/.test(t);
+  return a;
+}
+function analizar(row) { return marcar(analizar0(row), row); }
+function analizar0(row) {
   const r = classify(row.relato, row.calificaciones, row.fecha_inicio_hecho);
   if (!r) return candidato(row);
   const tp = tipo(r.t, r.cal, r.vehiculo);
-  const frase = fixFrase(r.frase, tp.tipo);
+  let frase = fixFrase(r.frase, tp.tipo);
+  if (/^(?:SUSTRAJERON|ROBO) /.test(frase) && !/ARTICULOS|AUTOPARTES|PATENTES/.test(frase) && r.theftPos >= 0 && !/automotores marca .{0,120}? vinculo sustraido/.test(r.t)) {
+    const w = r.t.slice(Math.max(0, r.theftPos - 300), r.theftPos + 500);
+    const V = tp.tipo === 'MOTO' ? 'MOTO' : 'AUTOMOTOR';
+    const wb = r.t.slice(Math.max(0, r.theftPos - 150), r.theftPos + 200).replace(/(?:a bordo de|en|circulaba en|circulando en|arriba de|montad[oa]s? en|se movilizaba\w* en|llegaron en|huye\w* en) (?:una |su |la )?bicicleta/g, ' ');
+    if (/(?:su|una|la|dicha|mencionada) bicicleta|bicicleta (?:marca|rodado|de color|tipo|playera|mountain)|rodado (?:1[246]|2[0469])\b|mountain bike/.test(wb) && !/\b(?:automovil|camioneta|camion|utilitario|auto|moto|motocicleta|motoveh\w*|dominio|patente|chasis)\b/.test(wb) && !/(?:fiat|renault|peugeot|chevrolet|ford|volkswagen|toyota|citroen|nissan|honda|jeep|kia|hyundai)/.test(wb)) frase = 'SUSTRAJERON BICICLETA (NO ES AUTOMOTOR)';
+    else if (/intent\w* (?:de )?(?:sustra\w*|llevar\w*|robar\w*|apoderar\w*|encender|arrancar|abrir) (?:\w+ ){0,3}?(?:su |el |la |dicho |dicha )?(?:vehiculo|rodado|auto|automovil|camioneta|camion|moto|motocicleta|motoveh\w*|unidad|puerta)|no (?:pudiendo|pudieron|pudo|logrando|lograron|logro) (?:lograrlo|llevar\w*|sustra\w*|arrancar\w*|encender\w*|su cometido|poner\w* en marcha|manejar\w*)|al no (?:lograrlo|poder (?:lograr|arrancar|encender|manejar))|sin (?:poder|lograr) (?:llevar\w*|arrancar\w*|encender\w*|sustra\w*)|freno de mano/.test(w)) frase = 'TENTATIVA DE ROBO DE ' + V;
+  }
+  // v14b: bicicleta en todo el relato y ninguna señal de auto (marca, palabras de auto, ficha al pie) -> bicicleta
+  if (/^(?:SUSTRAJERON|ROBO DE) AUTOMOTOR/.test(frase) && !/automotores marca/.test(r.t)) {
+    const tb = r.t.replace(/(?:a bordo de|circulaba en|circulando en|arriba de|montad[oa]s? en|se movilizaba\w* en|llegaron en|huye\w* en|en) (?:una |su |la )?bicicleta/g, ' ');
+    if (/bicicleta|mountain bike|biciclo/.test(tb) && !/\b(?:automovil|camioneta|camion|utilitario|auto|furgon|pick ?up|sedan|rural)\b/.test(tb) && !/\b(?:fiat|renault|peugeot|chevrolet|ford|volkswagen|vw|toyota|citroen|nissan|jeep|kia|hyundai|chery|baic|mercedes|audi|dodge|ram|iveco)\b/.test(tb)) frase = 'SUSTRAJERON BICICLETA (NO ES AUTOMOTOR)';
+  }
   const k = keySpan(r.t, frase);
   const frag = k ? sentence(r.t, k[0], k[1]) : null;
   const anchor = r.theftPos >= 0 ? r.theftPos : (k ? k[0] : -1);
-  return {
+  const out = {
     frase, vehiculo: tp.tipo, confianza: tp.conf, senales: tp.senales,
     fechaPrevia: r.fechaPrevia, antiguedad: r.antiguedad, recupero: r.recupero,
     porque: k ? k[2] : 'Se clasifico por la calificacion', fragmento: frag ? frag.text : '', fragPos: frag ? [frag.s, frag.e] : null,
     datos: vehiculoDatos(r.t, tp.tipo, anchor),
+    estafa: /estafa|defraudacion|retencion indebida|apropiacion indebida|administracion fraudulenta/.test(r.cal) && !/robo|hurto|hallazgo|encubrimiento/.test(r.cal),
   };
+  // v14b: estafa / defraudación / retención indebida sin robo ni hurto en la carátula -> A revisar (lo decide el operador)
+  if (out.estafa && /^SUSTRAJERON/.test(out.frase)) { out.frase = 'REVISAR - ESTAFA O CONFLICTO DE ENTREGA DEL VEHICULO'; out.revisar = true; out.porque = 'Carátula de estafa o defraudación: es robo solo si el relato dice que se lo llevaron sin consentimiento'; }
+  return out;
 }
 
 // ---- mismo hecho cargado dos veces (regla V17.4) ----
@@ -726,7 +798,17 @@ function duplicados(cases) {
   return dup;
 }
 
-const API = { duplicados, canonBrand, REVISAR, candidato, norm, classify, tipo, fixFrase, keySpan, sentence, vehiculoDatos, analizar };
+// v14c: todas las patentes de auto que nombra el relato (sin las de móviles policiales), para sugerir al operador
+function patentesRelato(relato) {
+  const t = norm(relato || ''); const out = [];
+  const push = (v, i) => { v = v.replace(/[ -]/g, '').toUpperCase(); if (!plateOk(v) || out.some(o => o.v === v)) return; if (NO_PLATE_CTX.test(t.slice(Math.max(0, i - 60), i))) return; out.push({ v, ctx: t.slice(Math.max(0, i - 50), i).replace(/^\S*\s/, '') }); };
+  for (const m of iter(PLATE_KW, t)) push(m[1], m.index);
+  for (const m of iter(PLATE_BARE, t)) push(m[1], m.index);
+  for (const m of iter(PLATE_OLD_CTX, t)) push(m[1], m.index);
+  return out.slice(0, 5);
+}
+
+const API = { duplicados, canonBrand, REVISAR, candidato, norm, classify, tipo, fixFrase, keySpan, sentence, vehiculoDatos, analizar, patentesRelato };
 if (typeof module !== 'undefined' && module.exports) module.exports = API; else root.Motor = API;
 })(typeof self !== 'undefined' ? self : this);
 
@@ -738,7 +820,7 @@ const $ = (s) => document.querySelector(s);
 const HERMES_COLS = ['patente','nro_registro','partido_hecho','localidad_hecho','condicion','marca','modelo','chasis','motor','fecha_inicio_hecho','hora_inicio_hecho','analisis_coordenadas','relato','analisis_caratula','analisis_modalidad','jurisdiccion'];
 const CONDS = [['Sustraido','Sustraído','1'],['Inmediato','Inmediato','2'],['Hallado','Hallado','3'],['No','No corresponde','0']];
 const LBL = {Sustraido:'Sustraído',Inmediato:'Inmediato',Hallado:'Hallado',No:'No corresponde'};
-const TABS = [['autos','Autos'],['revisar','A revisar'],['otros','Autopartes y objetos'],['motos','Motos'],['dup','Duplicados'],['todo','Todo']];
+const TABS = [['autos','Autos'],['cert','Certificados'],['revisar','A revisar'],['otros','Autopartes y objetos'],['motos','Motos'],['dup','Duplicados'],['control','Control'],['todo','Todo']];
 const S = { file:null, fileKey:'ejemplo', rows:[], cases:[], dec:{}, tab:'autos', cur:null, sample:true, op:'', parte:'0' };
 
 // ---------- storage (solo decisiones, nunca el crudo) ----------
@@ -764,24 +846,30 @@ const esc = (s) => String(s==null?'':s).replace(/[&<>"]/g, c=>({'&':'&amp;','<':
 function grupo(a){
   if (a.revisar || a.confianza==='DUDOSO') return 'revisar';
   if (a.vehiculo==='MOTO') return 'motos';
-  if (/ARTICULOS|AUTOPARTES|PATENTES/.test(a.frase)) return 'otros';
+  if (/ARTICULOS|AUTOPARTES|PATENTES|BICICLETA/.test(a.frase)) return 'otros';
   return 'autos';
 }
 // Sugerencia calibrada contra el HERMES del 1-12/11/2026 (1.112 autos clasificados a mano)
 function sugerencia(a){
   const f=a.frase, ant=a.antiguedad;
   const S_=(c,conf,why)=>({c,conf,why});
+  if (a.estafa) return S_('No','media','Carátula de estafa, defraudación o retención indebida: la superioridad no lo cuenta. Si el relato dice que se lo llevaron sin consentimiento, consultá con Facundo');
+  if (a.pedidoCivil) return S_('No','media','El pedido de secuestro es de un juzgado civil (embargo o prenda), no por robo: no va a HERMES');
+  if (a.revisar && a.entrega) return S_('No','baja','Parece un conflicto de entrega (alquiler, taller, compraventa): suele ser No. Leé si se lo llevaron sin consentimiento');
   if (a.revisar) return null;
   if (a.vehiculo==='MOTO') return S_('No', a.confianza==='ALTA'?'alta':'media','Es una moto: HERMES de automotores no la lleva');
+  if (/BICICLETA/.test(f)) return S_('No','alta','Es una bicicleta, no un automotor');
+  if (/^TENTATIVA/.test(f)) return S_('No','media','Intentaron llevarse el vehículo pero no lo lograron');
   if (/ARTICULOS/.test(f)) return S_('No','media','Se llevaron objetos del interior, no el vehículo');
   if (/AUTOPARTES|PATENTES/.test(f)) return S_('No','media','Se llevaron partes del vehículo, no el vehículo');
-  if (/RECUPERAD[OA] TRAS EL HECHO/.test(f)) return S_('Inmediato','baja','Robo del mismo día y recupero en el acta. Ojo: la mitad de estos casos terminaron como Hallado');
+  if (/RECUPERAD[OA] TRAS EL HECHO/.test(f)) return S_('Inmediato','media','El acta cuenta el robo y que el auto apareció: la superioridad lo cuenta como Inmediato. Si el pedido de secuestro es de días antes, es Hallado');
+  if (/^ENCUBRIMIENTO/.test(f) && ant==='MISMO DIA') return S_('Hallado','baja','Encubrimiento con un auto robado el mismo día: puede ser Inmediato');
   if (/^ENCUBRIMIENTO/.test(f)) return S_('Hallado','alta','Encubrimiento con un auto que ya tenía pedido de secuestro'+(ant&&ant!=='SIN DATO'?' ('+ant.toLowerCase()+')':''));
   if (/^HALLAZGO .*PREVIAMENTE/.test(f)) return S_('Hallado', ant==='MISMO DIA'?'media':'alta','Al cursarlo tenía pedido de secuestro'+(ant&&ant!=='SIN DATO'?' ('+ant.toLowerCase()+')':''));
   if (/^HALLAZGO .*ABANDONAD/.test(f)) return S_('Hallado','alta','Auto encontrado abandonado');
   if (/NUMERACION/.test(f)) return S_('Hallado','media','Auto con numeración adulterada');
   if (/^SUSTRAJERON|^ROBO|^TENTATIVA/.test(f)) return a.recupero==='SI'
-      ? S_('Sustraido','media','Robo o hurto del auto. El relato menciona que apareció: puede ser Inmediato')
+      ? S_('Sustraido','media','Robo o hurto del auto. El relato menciona que apareció: si el mismo relato cuenta que lo encontraron (policía, rastreo, el dueño), es Inmediato')
       : S_('Sustraido','alta','Robo o hurto del auto');
   return null;
 }
@@ -827,6 +915,8 @@ function coordOf(c){
   return c.coord || (c.coord=checkCoord(c.row.latitud,c.row.longitud));
 }
 function coords(c){ return coordOf(c).txt; }
+function enHermes(c){ const e=estado(c); return e==='Sustraido'||e==='Inmediato'||e==='Hallado'; }
+function faltaCoord(c){ return c.g!=='dup' && enHermes(c) && !coords(c); }
 // ---------- fecha del hecho ----------
 const dnum=(iso)=>{ const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(iso||''); return m? Date.UTC(+m[1],+m[2]-1,+m[3])/86400000 : null; };
 const isoOf=(n)=>{ const d=new Date(n*86400000); return d.getUTCFullYear()+'-'+pad(d.getUTCMonth()+1)+'-'+pad(d.getUTCDate()); };
@@ -888,11 +978,13 @@ function setCases(cases){
   const main=cases.filter(c=>!dmap.has(c.id)), dups=cases.filter(c=>dmap.has(c.id));
   main.forEach((c,k)=>{ c.k=k; c.tambien=[]; });
   const byId=new Map(main.map(c=>[c.id,c]));
+  main.forEach(c=>{ c.cert=reglaDe(c); c.certMuestra = !!c.cert && (Number(c.id)%MUESTRA_CADA===7); if(c.cert && !c.certMuestra) c.g='cert'; });
   dups.forEach(c=>{ const d=dmap.get(c.id); const o=byId.get(d.de); c.g='dup'; c.dupDe=d.de; c.dupSim=d.sim; c.k=o?o.k:0; c.sug=null; c.sugInfo=null; if(o) o.tambien.push(c); });
   S.cases=main.concat(dups); restore();
   const frases=[...new Set(cases.map(c=>c.a.frase))].sort();
   $('#f-frase').innerHTML='<option value="">Todas las frases</option>'+frases.map(f=>`<option value="${esc(f)}">${esc(f)}</option>`).join('');
   S.cur=null; renderAll(); selectFirst();
+  const _p=periodo(); const fi=$('#fileinfo'); if(_p && fi && !S.sample && !/Período/.test(fi.textContent)) fi.textContent=fi.textContent.replace(/\.? No se sube/,' · Período '+fmtAR(_p.desde)+' al '+fmtAR(_p.hasta)+'. No se sube');
 }
 // ---------- copia del crudo en este navegador (IndexedDB): solo las denuncias con vehiculo ----------
 const KEEP=['delito_id','nro_registro','partido_hecho','localidad_hecho','dependencia','fecha_inicio_hecho','hora_inicio_hecho','fecha_carga','hora_carga','latitud','longitud','calle','altura','entre','calificaciones','relato'];
@@ -937,19 +1029,50 @@ document.addEventListener('drop',(ev)=>{ ev.preventDefault(); document.body.clas
 
 // ---------- filtros ----------
 function inParte(c){ if(S.parte==='0') return true; return (c.k%2)===(S.parte==='1'?0:1); }
-function distinta(c){ const d=S.dec[c.id]; return !!(d&&d.cond&&c.sug&&d.cond!==c.sug); }
+// se compara contra la sugerencia que vio el operador al decidir (queda guardada en el avance)
+function sugVista(c){ const d=S.dec[c.id]; return (d && d.cond && d.sug!==undefined) ? (d.sug||null) : c.sug; }
+function distinta(c){ const d=S.dec[c.id]; const sv=sugVista(c); return !!(d&&d.cond&&sv&&d.cond!==sv); }
 function pendDif(c){ const d=S.dec[c.id]; return distinta(c)&&!d.okDif; }
-function estado(c){ if(c.g==='dup') return 'dup'; const d=S.dec[c.id]; return d&&d.cond? d.cond : 'pend'; }
+// ---------- reglas certificadas: se aceptan solas solo si mostraron 0 correcciones humanas en crudos reales ----------
+const REGLAS={
+  A:{nombre:'REGLA-A', cond:'Sustraido', desc:'Sustraído con la ficha del vehículo al pie del relato marcada "vínculo sustraído"',
+     hist:[{crudo:'1 al 11/11/2026', casos:352, errores:0}]},
+  B:{nombre:'REGLA-B', cond:'Hallado', desc:'Hallado con pedido de secuestro de más de un día antes del hecho',
+     hist:[{crudo:'1 al 11/11/2026', casos:78, errores:0}]}
+};
+const MUESTRA_CADA=10; // 1 de cada 10 certificados va igual a los operadores, para seguir midiendo la regla
+function reglaDe(c){
+  const a=c.a, sg=c.sugInfo; if(!sg || sg.conf!=='alta' || a.confianza!=='ALTA' || a.vehiculo!=='AUTOMOTOR') return null;
+  if(sg.c==='Sustraido' && /automotores marca .{0,120}? vinculo sustraido/.test(Motor.norm(c.row.relato))) return 'A';
+  if(sg.c==='Hallado' && /PREVIAMENTE/.test(a.frase) && a.antiguedad && a.antiguedad!=='MISMO DIA' && a.antiguedad!=='SIN DATO') return 'B';
+  return null;
+}
+function histTotal(k){ return REGLAS[k].hist.reduce((t,h)=>({casos:t.casos+h.casos, errores:t.errores+h.errores}),{casos:0,errores:0}); }
+function estado(c){ if(c.g==='dup') return 'dup'; const d=S.dec[c.id]; if(d&&d.cond) return d.cond; if(c.cert && !c.certMuestra) return REGLAS[c.cert].cond; return 'pend'; }
+function automatico(c){ const d=S.dec[c.id]; return !!(c.cert && !c.certMuestra && !(d&&d.cond)); }
 function visible(){
   const q=$('#q').value.trim().toLowerCase(), fe=$('#f-estado').value, ff=$('#f-frase').value;
   return S.cases.filter(c=>{
     if(!inParte(c)) return false;
-    if(S.tab==='todo' ? c.g==='dup' : c.g!==S.tab) return false;
-    if(fe==='fecha'){ if(!fechaDudosa(c)) return false; } else if(fe==='sincoord'){ if(coords(c)) return false; } else if(fe==='dif'){ if(!distinta(c)) return false; } else if(fe && estado(c)!==fe) return false;
+    if(q){ if(c.g==='dup') return false; } else if(S.tab==='control'){ if(!motivosControl(c).length) return false; } else if(S.tab==='todo' ? c.g==='dup' : c.g!==S.tab) return false;
+    if(fe==='fecha'){ if(!fechaDudosa(c)) return false; } else if(fe==='sincoord'){ if(!enHermes(c) || coords(c)) return false; } else if(fe==='dif'){ if(!distinta(c)) return false; } else if(fe==='pdif'){ if(!pendDif(c)) return false; } else if(fe==='pendAR'){ if(estado(c)!=='pend' || (c.g!=='autos'&&c.g!=='revisar')) return false; } else if(fe && estado(c)!==fe) return false;
     if(ff && c.a.frase!==ff) return false;
     if(q){ const d=dat(c); const h=(c.id+' '+d.patente+' '+(c.row.partido_hecho||'')+' '+(c.row.localidad_hecho||'')+' '+(c.row.nro_registro||'')+' '+d.marca+' '+d.modelo).toLowerCase(); if(!h.includes(q)) return false; }
     return true;
   });
+}
+function exportable(c){ const e=estado(c); return c.g!=='dup' && (e==='Sustraido'||e==='Inmediato'||e==='Hallado'); }
+function motivosControl(c){
+  if(c.g==='dup') return [];
+  const d=S.dec[c.id]||{}, out=[], ex=exportable(c);
+  if(d.consultar) out.push('Consultar');
+  if(c.cert && d.cond && d.cond!==REGLAS[c.cert].cond) out.push(c.certMuestra?'Muestra '+REGLAS[c.cert].nombre+': no coincide':'Certificado corregido');
+  else if(distinta(c)) out.push('Cambió la sugerencia');
+  if(ex && c.sugInfo && c.sugInfo.conf==='baja' && !distinta(c)) out.push('Confianza baja');
+  if(ex && !dat(c).patente) out.push('Sin patente');
+  if(ex && fechaDudosa(c)) out.push('Fecha dudosa');
+  if(ex && !coords(c)) out.push('Sin coordenada');
+  return out;
 }
 function dat(c){ const d=S.dec[c.id]||{}; const x=c.a.datos; return { patente: d.patente!=null?d.patente:x.dominio, marca: d.marca!=null?d.marca:x.marca, modelo: d.modelo!=null?d.modelo:x.modelo, chasis: d.chasis!=null?d.chasis:x.chasis, motor: d.motor!=null?d.motor:x.motor, obs: d.obs||'' }; }
 
@@ -964,19 +1087,26 @@ function renderStats(){ updBorrar(); updRecuperar();
   const autosPend=base.filter(c=>c.g==='autos'&&estado(c)==='pend').length;
   const fdud=base.filter(c=>{const e=estado(c); return (e==='Sustraido'||e==='Inmediato'||e==='Hallado') && fechaDudosa(c);}).length;
   const sinC=base.filter(c=>{const e=estado(c); return (e==='Sustraido'||e==='Inmediato'||e==='Hallado') && !coords(c);}).length;
-  const pdif=base.filter(pendDif).length, ndif=base.filter(distinta).length;
-  $('#stats').innerHTML=(pdif?`<button type="button" class="chip c-warn" id="b-pdif">${pdif} cambios sin confirmar</button>`:'')+(ndif?`<button type="button" class="chip c-pend" id="b-dif">${ndif} distintas a la sugerencia</button>`:'')+(fdud?`<button type="button" class="chip c-warn" id="b-fdud">${fdud} fecha dudosa</button>`:'')+(sinC?`<button type="button" class="chip c-warn" id="b-sincoord">${sinC} sin coordenada</button>`:'')+`<span class="chip c-pend">${cnt.pend} pendientes (Autos y A revisar)</span><span class="chip c-sus">${cnt.Sustraido} sustraídos</span><span class="chip c-inm">${cnt.Inmediato} inmediatos</span><span class="chip c-hal">${cnt.Hallado} hallados</span><span class="chip c-no">${cnt.No} no corresponde</span>`;
+  const pdif=base.filter(pendDif).length, ndif=base.filter(distinta).length; const ncert=base.filter(automatico).length; const ncons=base.filter(c=>(S.dec[c.id]||{}).consultar).length;
+  $('#stats').innerHTML=(pdif?`<button type="button" class="chip c-warn" id="b-pdif">${pdif} cambios sin confirmar</button>`:'')+(ndif?`<button type="button" class="chip c-pend" id="b-dif">${ndif} distintas a la sugerencia</button>`:'')+(fdud?`<button type="button" class="chip c-warn" id="b-fdud">${fdud} fecha dudosa</button>`:'')+(sinC?`<button type="button" class="chip c-warn" id="b-sincoord">${sinC} sin coordenada</button>`:'')+(ncons?`<button type="button" class="chip c-warn" id="b-cons">${ncons} para consultar</button>`:'')+`<button type="button" class="chip c-pend" data-estado="pendAR" title="Ver las pendientes">${cnt.pend} pendientes (Autos y A revisar)</button>`+(ncert?`<button type="button" class="chip c-cert" data-tab="cert" title="Ver los certificados">${ncert} certificados</button>`:'')+`<button type="button" class="chip c-sus" data-estado="Sustraido" title="Ver los sustraídos">${cnt.Sustraido} sustraídos</button><button type="button" class="chip c-inm" data-estado="Inmediato" title="Ver los inmediatos">${cnt.Inmediato} inmediatos</button><button type="button" class="chip c-hal" data-estado="Hallado" title="Ver los hallados">${cnt.Hallado} hallados</button><button type="button" class="chip c-no" data-estado="No" title="Ver los no corresponde">${cnt.No} no corresponde</button>`;
 }
 function renderTabs(){
   const base=S.cases.filter(inParte);
-  $('#tabs').innerHTML=TABS.map(([k,l])=>{ const n=k==='todo'?base.filter(c=>c.g!=='dup').length:base.filter(c=>c.g===k).length; if(k==='dup'&&!n) return ''; return `<button class="tab" role="tab" type="button" data-tab="${k}" aria-selected="${S.tab===k}">${l}<b>${n}</b></button>`; }).join('');
+  $('#tabs').innerHTML=TABS.map(([k,l])=>{ const n=k==='todo'?base.filter(c=>c.g!=='dup').length:k==='control'?base.filter(c=>motivosControl(c).length).length:base.filter(c=>c.g===k).length; if((k==='dup'||k==='cert')&&!n) return ''; return `<button class="tab" role="tab" type="button" data-tab="${k}" aria-selected="${S.tab===k}">${l}<b>${n}</b></button>`; }).join('');
+}
+function cajaReglas(){
+  const rows=Object.entries(REGLAS).map(([k,r])=>{ const h=histTotal(k); const enc=S.cases.filter(c=>c.cert===k);
+    const mu=enc.filter(c=>c.certMuestra), mr=mu.filter(c=>(S.dec[c.id]||{}).cond), mok=mr.filter(c=>S.dec[c.id].cond===r.cond).length;
+    return `<div class="regla"><b>${esc(r.nombre)} · ${esc(LBL[r.cond])}</b><span>${esc(r.desc)}.</span><span>Historial: <b>${h.casos}</b> casos, <b>${h.errores}</b> correcciones (${r.hist.map(x=>esc(x.crudo)).join(', ')}).</span><span>En este crudo: <b>${enc.length-mu.length}</b> automáticos · muestra para operadores: ${mr.length} de ${mu.length} revisadas${mr.length?`, ${mok} coinciden`:''}.</span></div>`; }).join('');
+  return `<div class="lhead"><b>Aceptación automática certificada.</b><span>Solo entran solas las reglas que en crudos reales no tuvieron ninguna corrección humana. Se pueden abrir y corregir.</span>${rows}</div>`;
 }
 function renderList(){
   const v=visible(); const L=$('#list');
   if(!v.length){ L.innerHTML='<div class="empty">No hay denuncias con estos filtros.</div>'; return; }
   const max=600; const part=v.slice(0,max);
-  L.innerHTML=part.map(c=>{ const e=estado(c), d=dat(c);
-    return `<button type="button" class="item s-${e}" data-id="${esc(c.id)}" aria-current="${S.cur===c.id}"><span class="stripe"></span><span style="min-width:0"><span class="t">${esc(c.a.frase)}</span><span class="m">${e==='pend'&&c.sug?`<span class="sugtag sg-${c.sug}">sug. ${esc(LBL[c.sug])}</span> `:''}${distinta(c)?`<span class="sugtag sg-dif">${pendDif(c)?'⚠ sin confirmar':'cambió la sugerencia'}</span> `:''}${esc(c.id)} · ${esc(c.row.partido_hecho||'')} · ${esc(fDate(c.row.fecha_inicio_hecho||c.row.fecha_carga))}</span></span><span>${d.patente?`<span class="mini-plate">${esc(d.patente)}</span>`:''}</span></button>`; }).join('') + (v.length>max?`<div class="empty">Se muestran ${max} de ${v.length}. Usá la búsqueda o los filtros para ver el resto.</div>`:'');
+  const head = S.tab==='cert' ? cajaReglas() : S.tab==='control' ? '<div class="lhead">Casos para que mire Facundo: cambios contra la sugerencia, consultas, confianza baja y datos faltantes de lo que va a HERMES.</div>' : '';
+  L.innerHTML=head+part.map(c=>{ const e=estado(c), d=dat(c); const mc=S.tab==='control'?motivosControl(c):[];
+    return `<button type="button" class="item s-${e}" data-id="${esc(c.id)}" aria-current="${S.cur===c.id}"><span class="stripe"></span><span style="min-width:0"><span class="t">${esc(c.a.frase)}</span><span class="m">${mc.map(x=>`<span class="sugtag sg-dif">${esc(x)}</span> `).join('')}${automatico(c)?`<span class="sugtag sg-cert">✔ ${esc(REGLAS[c.cert].nombre)}</span> `:''}${e==='pend'&&c.sug?`<span class="sugtag sg-${c.sug}">sug. ${esc(LBL[c.sug])}</span> `:''}${faltaCoord(c)&&S.tab!=='control'?'<span class="sugtag sg-dif">sin coordenada</span> ':''}${distinta(c)&&S.tab!=='control'?`<span class="sugtag sg-dif">${pendDif(c)?'⚠ sin confirmar':'cambió la sugerencia'}</span> `:''}${esc(c.id)} · ${esc(c.row.partido_hecho||'')} · ${esc(fDate(c.row.fecha_inicio_hecho||c.row.fecha_carga))}</span></span><span>${d.patente?`<span class="mini-plate">${esc(d.patente)}</span>`:''}</span></button>`; }).join('') + (v.length>max?`<div class="empty">Se muestran ${max} de ${v.length}. Usá la búsqueda o los filtros para ver el resto.</div>`:'');
 }
 function hiText(orig, a){
   // mapea el texto normalizado al original para resaltar sin perder acentos
@@ -1021,17 +1151,20 @@ function renderDetail(){
   ${c.tambien&&c.tambien.length?`<div class="sect"><div class="sugline">⚠ Este hecho también está cargado como ${c.tambien.map(d=>`<button type="button" class="linkbtn" data-goto="${esc(d.id)}">${esc(d.row.nro_registro||d.id)}</button>`).join(', ')}. Se clasifica solo acá.</div></div>`:''}
   ${c.g==='dup'?'':`<div class="sect">
     <h2>Condición para HERMES</h2>
-    ${c.sugInfo?`<div class="sugbox sg-${c.sug}"><span class="sg-l">Sugerencia de la app</span><b class="sg-v">${esc(LBL[c.sug])}</b><span class="conf conf-${c.sugInfo.conf}">confianza ${c.sugInfo.conf}</span><span class="sg-why">${esc(c.sugInfo.why)}</span></div>`
+    ${automatico(c)?`<div class="certbox"><span><b>✔ Aceptado automáticamente como ${esc(LBL[REGLAS[c.cert].cond])} · ${esc(REGLAS[c.cert].nombre)}</b></span><span class="help">${esc(REGLAS[c.cert].desc)}. Historial: ${histTotal(c.cert).casos} casos, ${histTotal(c.cert).errores} correcciones. Si ves algo raro, cambiá la condición: queda lo tuyo.</span></div>`:''}
+    ${automatico(c)?'':c.sugInfo?`<div class="sugbox sg-${c.sug}"><span class="sg-l">Sugerencia de la app</span><b class="sg-v">${esc(LBL[c.sug])}</b><span class="conf conf-${c.sugInfo.conf}">confianza ${c.sugInfo.conf}</span><span class="sg-why">${esc(c.sugInfo.why)}</span></div>`
       :`<div class="sugbox sg-none"><span class="sg-l">Sin sugerencia</span><span class="sg-why">El motor no encontró el robo: leé el relato y decidí.</span></div>`}
     <div class="cond" role="group" aria-label="Condición">${CONDS.map(([k,l,key])=>`<button type="button" class="cbtn${c.sug===k?' sug':''}" data-c="${k}" aria-pressed="${dec.cond===k}">${l}<kbd>${key}</kbd>${c.sug===k?'<small>sugerida</small>':''}</button>`).join('')}</div>
     ${pendDif(c)?`<div class="warn" role="alert"><span><b>¿Seguro que es ${esc(LBL[dec.cond])}?</b> La app sugirió <b>${esc(LBL[c.sug])}</b>: ${esc(c.sugInfo.why)}.</span><span class="warn-b"><button type="button" class="btn primary" id="b-okdif">Sí, es ${esc(LBL[dec.cond])}</button><button type="button" class="btn" id="b-volver">Volver a ${esc(LBL[c.sug])}</button></span><span class="help">También podés apretar ${esc(CONDS.find(x=>x[0]===dec.cond)[2])} otra vez para confirmar.</span></div>`:''}
     ${distinta(c)&&!pendDif(c)?`<div class="sugline">Elegiste <b>${esc(LBL[dec.cond])}</b> en lugar de la sugerencia (${esc(LBL[c.sug])}). Queda lo que elegiste vos.</div>`:''}
+    ${faltaCoord(c)?`<div class="warn" role="alert"><span><b>Falta la coordenada.</b> Este auto va a HERMES y no tiene ubicación válida. Buscá la dirección y pegala en <b>Coordenadas</b>, más abajo.</span><span class="warn-b"><button type="button" class="btn" id="b-gocoord">Ir a coordenadas</button></span></div>`:''}
     <div class="sugline">${esc(a.porque)}</div>
+    <label class="chk" for="v-consultar"><input type="checkbox" id="v-consultar" ${dec.consultar?'checked':''}> Consultar con Facundo <span class="help">(elegí igual la condición que te parezca)</span></label>
   </div>`}
   <div class="sect">
     <h2>Datos del vehículo</h2>
     <div class="grid">
-      <label class="field" for="v-patente"><span>Patente</span><input id="v-patente" class="plate-in" value="${esc(d.patente)}" maxlength="9" autocomplete="off"></label>
+      <label class="field" for="v-patente"><span>Patente</span><input id="v-patente" class="plate-in" value="${esc(d.patente)}" maxlength="9" autocomplete="off"></label>${(()=>{ let ps=[]; try{ ps=Motor.patentesRelato(c.row.relato); }catch(e){} ps=ps.filter(p=>p.v!==(d.patente||'')); return ps.length?`<div class="field wide platechips"><span>Patentes que nombra el relato (tocá para usar)</span><div>${ps.map(p=>`<button type="button" class="btn small platechip" data-plate="${esc(p.v)}" title="${esc(p.ctx)}">${esc(p.v)}</button> <small class="muted">${esc(p.ctx.slice(-40))}</small><br>`).join('')}</div></div>`:''; })()}
       <label class="field" for="v-marca"><span>Marca</span><input id="v-marca" value="${esc(d.marca)}" list="marcas" autocomplete="off"></label>
       <label class="field" for="v-modelo"><span>Modelo</span><input id="v-modelo" class="mono" value="${esc(d.modelo)}" autocomplete="off"></label>
       <label class="field" for="v-chasis"><span>Chasis</span><input id="v-chasis" class="mono" value="${esc(d.chasis)}" autocomplete="off"></label>
@@ -1040,7 +1173,7 @@ function renderDetail(){
       <label class="field wide" for="v-fecha"><span>Fecha del hecho · <em class="cst cst-${fe.est}">${esc({ok:'del crudo',falta:'falta en el crudo',dudosa:'dudosa',operador:'corregida a mano'}[fe.est])}</em>${fe.nota?' · '+esc(fe.nota):''}</span>
         <span class="coordrow"><input id="v-fecha" type="date" value="${esc(fe.val)}" min="2000-01-01" max="${esc(fe.carga||'')}" style="flex:0 1 190px">${fe.sug.map(x=>`<button type="button" class="btn" data-fsug="${esc(x.f)}">Usar ${esc(fmtAR(x.f))}</button>`).join('')}</span>
         ${fe.sug.length?`<span class="help">${fe.sug.map(x=>esc(fmtAR(x.f))+': '+esc(x.why)).join(' · ')}. Si la fecha es correcta (denuncia tardía), dejala como está y escribí el motivo en Observación.</span>`:(fe.est==='dudosa'?'<span class="help">Revisá la fecha en el relato. Si es correcta (denuncia tardía), dejala y aclaralo en Observación.</span>':'')}</label>
-      <label class="field wide" for="v-coord"><span>Coordenadas (lat, lon) · <em class="cst cst-${co.estado}">${esc({ok:'del crudo',corregida:'corregida',operador:'cargada a mano',falta:'falta',invalida:'inválida'}[co.estado])}</em>${co.nota?' · '+esc(co.nota):''}</span>
+      <label class="field wide${faltaCoord(c)?' field-falta':''}" for="v-coord"><span>Coordenadas (lat, lon) · <em class="cst cst-${co.estado}">${esc({ok:'del crudo',corregida:'corregida',operador:'cargada a mano',falta:'falta',invalida:'inválida'}[co.estado])}</em>${co.nota?' · '+esc(co.nota):''}</span>
         <span class="coordrow"><input id="v-coord" style="font-family:var(--f-mono)" value="${esc(co.txt)}" placeholder="Pegá acá: -34.6037, -58.3816 o el link de Google Maps" autocomplete="off"><a class="btn" href="${esc(mapsUrl(r))}" target="_blank" rel="noopener">Buscar dirección en Maps</a></span>
         <span class="help">Dirección del crudo: ${esc([r.calle,r.altura?String(r.altura).replace(/\.0$/,''):'',r.entre?'e/ '+r.entre:'',r.localidad_hecho].filter(Boolean).join(' ')||'sin dirección')}. En Maps: clic derecho sobre el punto, clic en los números para copiarlos, y pegalos acá.</span></label>
     </div>
@@ -1065,6 +1198,7 @@ function saveFields(){
   const dec=S.dec[c.id]||{};
   const p=g('v-patente'); if(p!=null) dec.patente=p.toUpperCase().replace(/[^A-Z0-9]/g,'');
   ['marca','modelo','chasis','motor','obs'].forEach(k=>{ const v=g('v-'+k); if(v!=null) dec[k]= k==='marca'||k==='obs'? v.trim() : v.trim().toUpperCase(); });
+  const ck=document.getElementById('v-consultar'); if(ck){ if(ck.checked) dec.consultar=true; else delete dec.consultar; }
   const fv=g('v-fecha');
   if(fv!=null){ const base=checkFecha(c).base; if(fv && fv!==base && /^\d{4}-\d{2}-\d{2}$/.test(fv)) dec.fecha=fv; else if(!fv || fv===base) delete dec.fecha; }
   const cv=g('v-coord');
@@ -1093,6 +1227,7 @@ function confirmNext(){
   else saveFields();
   const v=visible(); const i=v.findIndex(x=>x.id===S.cur);
   const nxt=v.slice(i+1).find(x=>estado(x)==='pend')||v[i+1];
+  if(faltaCoord(c)) toast('Ojo: '+c.id+' quedó sin coordenada. Podés volver y cargarla cuando quieras.');
   if(nxt){ S.cur=nxt.id; } renderStats(); renderTabs(); renderList(); renderDetail(); scrollCur();
 }
 function scrollCur(){ const el=document.querySelector('.item[aria-current="true"]'); if(el) el.scrollIntoView({block:'nearest'}); const D=$('#detail'); D.scrollTop=0; }
@@ -1103,15 +1238,19 @@ document.addEventListener('click',(ev)=>{
   const cb=ev.target.closest('.cbtn'); if(cb){ setCond(cb.dataset.c); return; }
   const gt=ev.target.closest('[data-goto]'); if(gt){ saveFields(); const id=gt.dataset.goto; const t=S.cases.find(x=>x.id===id); if(t){ S.tab=t.g==='dup'?'dup':(S.tab==='todo'?'todo':t.g); $('#f-estado').value=''; $('#f-frase').value=''; S.cur=id; renderTabs(); renderList(); renderDetail(); scrollCur(); } return; }
   if(ev.target.id==='b-next'){ confirmNext(); return; }
+  if(ev.target.classList&&ev.target.classList.contains('platechip')){ const i=document.getElementById('v-patente'); if(i){ i.value=ev.target.dataset.plate; i.dispatchEvent(new Event('change',{bubbles:true})); } toast('Patente '+ev.target.dataset.plate+' cargada'); return; }
+  if(ev.target.id==='b-gocoord'){ const i=document.getElementById('v-coord'); if(i){ i.scrollIntoView({block:'center'}); i.focus(); } return; }
   if(ev.target.id==='b-okdif'){ const c=S.cases.find(x=>x.id===S.cur); if(c){ const d=S.dec[c.id]; d.okDif=true; d.ts=Date.now(); persist(); renderList(); renderStats(); renderDetail(); } return; }
   if(ev.target.id==='b-volver'){ const c=S.cases.find(x=>x.id===S.cur); if(c&&c.sug) setCond(c.sug); return; }
-  if(ev.target.id==='b-pdif'||ev.target.id==='b-dif'){ S.tab='todo'; $('#f-estado').value='dif'; renderTabs(); renderList(); selectFirst(); return; }
+  if(ev.target.id==='b-pdif'||ev.target.id==='b-dif'){ S.tab='todo'; $('#f-estado').value=ev.target.id==='b-pdif'?'pdif':'dif'; renderTabs(); renderList(); selectFirst(); return; }
+  if(ev.target.id==='b-cons'){ S.tab='control'; $('#f-estado').value=''; renderTabs(); renderList(); selectFirst(); return; }
   if(ev.target.id==='b-fdud'){ S.tab='todo'; $('#f-estado').value='fecha'; renderTabs(); renderList(); selectFirst(); return; }
   const fs=ev.target.closest('[data-fsug]'); if(fs){ const el=document.getElementById('v-fecha'); if(el){ el.value=fs.dataset.fsug; saveFields(); renderStats(); renderList(); renderDetail(); } return; }
+  { const ch=ev.target.closest&&ev.target.closest('#stats [data-estado],#stats [data-tab]'); if(ch){ if(ch.dataset.tab){ S.tab=ch.dataset.tab; $('#f-estado').value=''; } else { S.tab='todo'; $('#f-estado').value=ch.dataset.estado; } $('#q').value=''; renderTabs(); renderList(); selectFirst(); return; } }
   if(ev.target.id==='b-sincoord'){ S.tab='todo'; $('#f-estado').value='sincoord'; renderTabs(); renderList(); selectFirst(); return; }
   if(ev.target.id==='b-prev'){ move(-1); return; }
 });
-document.addEventListener('change',(ev)=>{ if(ev.target.closest('#detail') && ev.target.id.startsWith('v-')) { saveFields(); renderList(); if(ev.target.id==='v-coord'||ev.target.id==='v-fecha'){ renderStats(); renderDetail(); } } });
+document.addEventListener('change',(ev)=>{ if(ev.target.closest('#detail') && ev.target.id.startsWith('v-')) { saveFields(); renderList(); if(ev.target.id==='v-coord'||ev.target.id==='v-fecha'||ev.target.id==='v-consultar'){ renderStats(); renderTabs(); renderDetail(); } } });
 document.addEventListener('paste',(ev)=>{ if(ev.target && ev.target.id==='v-coord'){ setTimeout(()=>{ saveFields(); renderStats(); renderDetail(); const el=document.getElementById('v-coord'); if(el) el.focus(); },0); } });
 document.addEventListener('keydown',(ev)=>{
   const inField=/INPUT|TEXTAREA|SELECT/.test(document.activeElement && document.activeElement.tagName);
@@ -1159,19 +1298,48 @@ async function save(filename,data){
   catch(e){ const c=e&&e.code; if(c==='declined') toast('Descarga cancelada.'); else if(c==='rate_limited') toast('Ya hay una descarga esperando confirmación.'); else toast('No se pudo descargar ('+(c||'error')+').'); return false; }
 }
 function baseName(){ return (S.file||'Ejemplo').replace(/\.xlsx?$/i,''); }
+// periodo del crudo segun las fechas de carga (no la fecha del hecho, que tiene errores de tipeo)
+function periodo(){
+  const f=S.cases.map(c=>fDate(c.row.fecha_carga)).filter(x=>/^\d{4}-\d{2}-\d{2}$/.test(x)).sort();
+  if(!f.length) return null;
+  const a=f[0], b=f[f.length-1], d=(x)=>x.slice(8,10)+'-'+x.slice(5,7);
+  return { desde:a, hasta:b, texto: a===b ? d(a)+'-'+a.slice(0,4) : 'del '+d(a)+(a.slice(0,4)!==b.slice(0,4)?'-'+a.slice(0,4):'')+' al '+d(b)+'-'+b.slice(0,4) };
+}
+function nombreArchivo(tipo){
+  const p=periodo(); const per = p ? p.texto : baseName();
+  return tipo==='hermes' ? 'HERMES Automotores '+per+'.xlsx' : 'Avance '+(S.op||'operador')+' - Automotores '+per+'.json';
+}
 // ---------- clave para descargar HERMES (se guarda solo el hash) ----------
 const HERMES_HASH='2fe6f0c002084e8caae59299a60d40e92698c7cc69e48dfe6fd5fd5bdc4e242b';
 async function sha256(t){ const b=await crypto.subtle.digest('SHA-256', new TextEncoder().encode(t)); return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join(''); }
 let hermesOk=false;
-$('#b-hermes').addEventListener('click', ()=>{ if(hermesOk){ descargarHermes(); return; } $('#dlg-clave').hidden=false; $('#i-clave').value=''; $('#clave-err').hidden=true; $('#i-clave').focus(); });
+$('#b-hermes').addEventListener('click', ()=>{ if(hermesOk){ mostrarResumen(); return; } $('#dlg-clave').hidden=false; $('#i-clave').value=''; $('#clave-err').hidden=true; $('#i-clave').focus(); });
 $('#b-clave-no').addEventListener('click', ()=>{ $('#dlg-clave').hidden=true; });
 async function probarClave(){
   let ok=false; try{ ok = (await sha256('carga-hermes|'+$('#i-clave').value.trim()))===HERMES_HASH; }catch(e){ ok=false; }
   if(!ok){ $('#clave-err').hidden=false; $('#i-clave').select(); return; }
-  hermesOk=true; $('#dlg-clave').hidden=true; descargarHermes();
+  hermesOk=true; $('#dlg-clave').hidden=true; mostrarResumen();
 }
 $('#b-clave-ok').addEventListener('click', probarClave);
 $('#i-clave').addEventListener('keydown', (ev)=>{ if(ev.key==='Enter'){ ev.preventDefault(); probarClave(); } if(ev.key==='Escape'){ $('#dlg-clave').hidden=true; } });
+function mostrarResumen(){
+  saveFields();
+  const all=S.cases.filter(c=>c.g!=='dup'); const ex=all.filter(exportable);
+  const by=(k)=>ex.filter(c=>estado(c)===k).length; const auto=ex.filter(automatico).length;
+  const pend=all.filter(c=>(c.g==='autos'||c.g==='revisar') && estado(c)==='pend').length;
+  const sinP=ex.filter(c=>!dat(c).patente).length, fd=ex.filter(fechaDudosa).length, sc=ex.filter(c=>!coords(c)).length;
+  const cons=all.filter(c=>(S.dec[c.id]||{}).consultar).length, pdif=all.filter(pendDif).length;
+  const li=(n,t,cl)=>n?`<li class="${cl||''}"><b>${n}</b> ${t}</li>`:'';
+  const per=periodo();
+  $('#resumen-body').innerHTML=`${per?`<p>Período del crudo (fechas de carga): <b>${esc(fmtAR(per.desde))} al ${esc(fmtAR(per.hasta))}</b> · archivo: <b>${esc(nombreArchivo('hermes'))}</b></p>`:''}<p><b>${ex.length}</b> autos van a HERMES: ${by('Sustraido')} sustraídos, ${by('Inmediato')} inmediatos, ${by('Hallado')} hallados. De ellos, ${auto} por reglas certificadas y ${ex.length-auto} revisados por operadores.</p>
+    <ul>${li(pdif,'cambios contra la sugerencia sin confirmar (hay que resolverlos antes de descargar)','bad')}${li(pend,'denuncias de Autos y A revisar todavía sin clasificar','bad')}${li(cons,'marcadas "Consultar con Facundo"')}${li(sinP,'sin patente')}${li(fd,'con fecha dudosa')}${li(sc,'sin coordenada')}</ul>
+    ${(pend||cons||sinP||fd||sc||pdif)?'':'<p>No hay avisos.</p>'}`;
+  $('#b-res-ok').disabled=!!pdif;
+  $('#dlg-resumen').hidden=false;
+}
+$('#b-res-no').addEventListener('click',()=>{ $('#dlg-resumen').hidden=true; });
+$('#b-res-ctrl').addEventListener('click',()=>{ $('#dlg-resumen').hidden=true; S.tab='control'; $('#f-estado').value=''; renderTabs(); renderList(); selectFirst(); });
+$('#b-res-ok').addEventListener('click',()=>{ $('#dlg-resumen').hidden=true; descargarHermes(); });
 async function descargarHermes(){
   saveFields();
   if(typeof XLSX==='undefined'){ toast('No se pudo cargar el generador de Excel. Recargá la página.'); return; }
@@ -1189,14 +1357,14 @@ async function descargarHermes(){
   ws['!cols']=HERMES_COLS.map(()=>({wch:13}));
   const wb=XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb,ws,'Autos');
   const out=XLSX.write(wb,{bookType:'xlsx',type:'array'});
-  const ok=await save(baseName()+' - HERMES.xlsx', new Blob([out]));
+  const ok=await save(nombreArchivo('hermes'), new Blob([out]));
   if(ok && (sinPat||sinCo||fDud)) setTimeout(()=>toast(rows.length+' autos exportados'+(sinPat?'; '+sinPat+' sin patente':'')+(sinCo?'; '+sinCo+' sin coordenada':'')+(fDud?'; '+fDud+' con fecha dudosa':'')+'.'),3300);
 }
 $('#b-avance').addEventListener('click', async ()=>{
   saveFields();
   const n=Object.values(S.dec).filter(d=>d.cond).length;
   const data=JSON.stringify({tipo:'avance-hermes',version:2,archivo:S.file,clave:S.fileKey,operador:S.op,parte:S.parteLock?S.parte:'0',guardado:new Date().toISOString(),decisiones:S.dec});
-  await save(baseName()+' - avance '+(S.op||'operador')+'.json', data);
+  await save(nombreArchivo('avance'), data);
   if(!n) toast('Se guardó el avance (todavía sin denuncias clasificadas).');
 });
 $('#f-avance').addEventListener('change', async (ev)=>{
@@ -1211,6 +1379,8 @@ $('#f-avance').addEventListener('change', async (ev)=>{
   // un solo operador recuperando su avance: vuelve a bloquear su mitad. Si se unen las dos mitades, no se bloquea.
   let lockMsg='';
   if(!S.parteLock && !S.sample && partes.size===1){ const pt=[...partes][0]; if(pt==='1'||pt==='2'){ S.parte=pt; S.parteLock=true; lsSet('hermes-parte:'+S.fileKey,pt); applyLock(); lockMsg=' · parte '+(pt==='1'?'Mitad 1 de 2':'Mitad 2 de 2')+' bloqueada'; } }
+  // ya estaba fijada en una mitad y llega el avance de la otra: es Facundo uniendo las dos -> pasa a "Todo"
+  else if(S.parteLock && !S.sample && [...partes].some(p=>(p==='1'||p==='2') && p!==S.parte)){ S.parte='0'; S.parteLock=false; lsSet('hermes-parte:'+S.fileKey,''); applyLock(); lockMsg=' · se unieron las dos mitades: la página muestra Todo'; }
   persist(); renderAll(); selectFirst();
   toast(added+' decisiones unidas'+lockMsg+(otro?' · ojo: '+otro+' archivo(s) de otro crudo':'')+(bad?' · '+bad+' archivo(s) no válidos':''));
 });
